@@ -1,0 +1,16 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "settings": {
+        "heading": "Velocity Shell",
+        "subheading": "<p>A zero-layout shift, app-first architecture for modern commerce.</p>",
+        "button_label": "Explore Documentation",
+        "button_link": "shopify:\/\/collections\/all"
+      }
+    }
+  },
+  "order": [
+    "hero"
+  ]
+}

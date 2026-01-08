@@ -1,0 +1,18 @@
+<div class="container mx-auto py-12 px-4">
+  <h1 class="text-3xl font-heading font-bold mb-8">{{ 'general.cart.title' | t }} (Page Fallback)</h1>
+  
+  <div class="bg-gray-100 p-8 rounded text-center">
+    <p class="mb-4">This is the fallback cart page. The main cart interaction should happen via the Drawer.</p>
+    <a href="{{ routes.all_products_collection_url }}" class="text-[rgb(var(--color-primary))] underline">
+      Continue Shopping
+    </a>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Cart Page",
+  "tag": "section",
+  "class": "section"
+}
+{% endschema %}
