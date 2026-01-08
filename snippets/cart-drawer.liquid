@@ -1,0 +1,70 @@
+{% comment %}
+  Cart Drawer Component
+  Uses <velocity-cart-drawer> Web Component.
+{% endcomment %}
+
+<velocity-cart-drawer 
+  class="fixed inset-0 z-50 flex justify-end invisible pointer-events-none" 
+  aria-hidden="true"
+>
+  <!-- Overlay -->
+  <div 
+    data-drawer-overlay
+    class="absolute inset-0 bg-black/50 backdrop-blur-sm opacity-0 transition-opacity duration-300 ease-in-out"
+  ></div>
+
+  <!-- Panel -->
+  <div 
+    data-drawer-panel
+    class="relative w-full max-w-md h-full bg-[rgb(var(--color-background))] shadow-xl translate-x-full transition-transform duration-300 ease-in-out flex flex-col"
+  >
+    <!-- Header -->
+    <div class="flex items-center justify-between p-4 border-b border-gray-200">
+      <h2 class="text-xl font-heading font-bold">{{ 'general.cart.title' | t | default: 'Your Cart' }}</h2>
+      <button 
+        onclick="window.Velocity.publish('cart:close')"
+        class="p-2 hover:bg-gray-100 rounded-full transition-colors"
+        aria-label="Close cart"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Body (Cart Items) -->
+    <div class="flex-1 overflow-y-auto p-4">
+      {%- if cart.empty? -%}
+        <div class="h-full flex flex-col items-center justify-center text-center text-gray-500">
+          <p class="mb-4">{{ 'general.cart.empty' | t | default: 'Your cart is empty' }}</p>
+          <a href="{{ routes.all_products_collection_url }}" class="text-[rgb(var(--color-primary))] underline">
+            Continue Shopping
+          </a>
+        </div>
+      {%- else -%}
+        <form action="{{ routes.cart_url }}" method="post" id="cart-drawer-form">
+          <!-- TODO: Loop through cart items -->
+          <p>Cart Items (Coming Soon)</p>
+        </form>
+      {%- endif -%}
+    </div>
+
+    <!-- Footer (Subtotal & Checkout) -->
+    {%- unless cart.empty? -%}
+      <div class="border-t border-gray-200 p-4 space-y-4">
+        <div class="flex justify-between items-center font-bold text-lg">
+          <span>Subtotal</span>
+          <span>{{ cart.total_price | money }}</span>
+        </div>
+        <button 
+          name="checkout" 
+          type="submit" 
+          form="cart-drawer-form"
+          class="w-full bg-[rgb(var(--color-primary))] text-[rgb(var(--color-secondary))] py-4 px-6 rounded font-bold hover:opacity-90 transition-opacity"
+        >
+          Checkout
+        </button>
+      </div>
+    {%- endunless -%}
+  </div>
+</velocity-cart-drawer>

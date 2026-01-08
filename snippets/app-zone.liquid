@@ -1,0 +1,19 @@
+{% comment %}
+  Renders a "Safe Mode" wrapper for App Blocks to prevent Layout Shifts.
+  
+  Accepts:
+  - block: The block object (required)
+  - min_height: Integer (optional, default: 0) - The forced minimum height in pixels.
+  
+  Usage:
+  {% render 'app-zone', block: block, min_height: block.settings.min_height %}
+{% endcomment %}
+
+<div 
+  class="app-zone w-full transition-all duration-300 ease-in-out" 
+  style="min-height: {{ min_height | default: 0 }}px;"
+  data-block-id="{{ block.id }}"
+  data-app-zone
+>
+  {%- render block -%}
+</div>

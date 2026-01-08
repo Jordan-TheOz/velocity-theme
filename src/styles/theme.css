@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Fallback variables for development without Liquid */
+    --color-primary: 0 0 0;
+    --color-secondary: 255 255 255;
+    --color-background: 255 255 255;
+    --color-text: 0 0 0;
+    
+    --font-heading-family: sans-serif;
+    --font-body-family: sans-serif;
+  }
+}
