@@ -1,0 +1,129 @@
+{%- render 'breadcrumbs' -%}
+
+<div class="container mx-auto px-6 md:px-8 py-12">
+  <div class="md:flex md:gap-12 relative">
+    
+    <!-- Gallery Column -->
+    <div class="flex-1 mb-8 md:mb-0">
+      <velocity-product-gallery
+        class="block"
+        data-layout="{{ section.settings.gallery_layout }}"
+        data-enable-zoom="{{ section.settings.enable_zoom }}"
+      >
+        <div class="flex gap-4 {% if section.settings.gallery_layout == 'left' %}flex-row-reverse{% else %}flex-col{% endif %}">
+          
+          <!-- Main Image -->
+          <div class="image-wrapper relative overflow-hidden rounded-lg pt-[100%] flex-1 bg-gray-100 group">
+            {%- if product.selected_or_first_available_variant.image -%}
+              {%- assign media = product.selected_or_first_available_variant.image -%}
+            {%- else -%}
+              {%- assign media = product.featured_image -%}
+            {%- endif -%}
+            
+            {%- if media -%}
+              {{ media | image_url: width: 1500 | image_tag: 
+                class: 'absolute inset-0 w-full h-full object-cover transition-transform duration-500',
+                loading: 'eager',
+                fetchpriority: 'high',
+                data-main-image: ''
+              }}
+            {%- else -%}
+              {{ 'product-1' | placeholder_svg_tag: 'absolute inset-0 w-full h-full object-cover opacity-50' }}
+            {%- endif -%}
+          </div>
+
+          <!-- Thumbnails -->
+          {%- if section.settings.enable_gallery and product.images.size > 1 -%}
+            <div class="thumbnails overflow-auto flex gap-2 {% if section.settings.gallery_layout == 'left' %}flex-col w-20 max-h-[600px]{% endif %}">
+              {%- for image in product.images -%}
+                <button 
+                  type="button"
+                  class="thumbnail-button relative w-20 aspect-square rounded overflow-hidden border border-transparent hover:border-gray-400 focus:border-blue-500 transition-colors"
+                  {% if forloop.first %}aria-current="true"{% endif %}
+                  data-target-src="{{ image | image_url: width: 1500 }}"
+                  data-index="{{ forloop.index0 }}"
+                >
+                  {{ image | image_url: width: 200 | image_tag: class: 'w-full h-full object-cover' }}
+                </button>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+        </div>
+      </velocity-product-gallery>
+    </div>
+
+    <!-- Info Column -->
+    <div class="flex-1 space-y-6">
+      <div class="product-header">
+        <p class="text-sm text-gray-500 uppercase tracking-widest mb-2">{{ product.type }}</p>
+        <h1 class="text-3xl md:text-4xl font-heading font-bold text-gray-900">{{ product.title }}</h1>
+      </div>
+
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when '@app' -%}
+            {%- render 'app-zone', block: block -%}
+          
+          {%- when 'price' -%}
+            <div class="price text-xl font-medium flex items-center gap-4">
+              <span class="text-gray-900">{{ product.price | money }}</span>
+              {%- if product.compare_at_price > product.price -%}
+                <span class="text-gray-400 line-through">{{ product.compare_at_price | money }}</span>
+              {%- endif -%}
+            </div>
+
+          {%- when 'description' -%}
+            <div class="prose prose-sm text-gray-700">
+              {{ product.description }}
+            </div>
+
+          {%- when 'buy_buttons' -%}
+            <velocity-product-form class="block">
+              <form action="{{ routes.cart_add_url }}" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+                
+                <div class="flex gap-4">
+                  <input 
+                    type="number" 
+                    name="quantity" 
+                    value="1" 
+                    min="1" 
+                    class="w-20 text-center border border-gray-300 rounded p-3"
+                    aria-label="Quantity"
+                  >
+                  <button 
+                    type="submit" 
+                    name="add" 
+                    class="flex-1 bg-[rgb(var(--color-primary))] text-[rgb(var(--color-secondary))] font-bold py-3 px-8 rounded hover:opacity-90 transition-opacity"
+                    {% unless product.selected_or_first_available_variant.available %}disabled{% endunless %}
+                  >
+                    {% if product.selected_or_first_available_variant.available %}
+                      {{ 'products.product.add_to_cart' | t | default: 'Add to Cart' }}
+                    {% else %}
+                      {{ 'products.product.sold_out' | t | default: 'Sold Out' }}
+                    {% endif %}
+                  </button>
+                </div>
+              </form>
+            </velocity-product-form>
+
+          {%- when 'collapsable_row' -%}
+             <div class="border-t border-gray-200 py-4">
+               <details class="group">
+                 <summary class="flex justify-between items-center font-medium cursor-pointer list-none">
+                   {{ block.settings.heading }}
+                   <span class="transition group-open:rotate-180">
+                     {% render 'icon-chevron' %}
+                   </span>
+                 </summary>
+                 <div class="text-gray-500 mt-3 prose-sm">
+                   {{ block.settings.content }}
+                 </div>
+               </details>
+             </div>
+
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</div>

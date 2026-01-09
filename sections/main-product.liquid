@@ -1,54 +1,42 @@
-<section class="main-product py-8" data-section-id="{{ section.id }}">
-  <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-8">
-    
-    <!-- Zone: Product Gallery -->
-    <div class="product-gallery">
-      <div class="bg-gray-100 aspect-square flex items-center justify-center text-gray-400">
-        <!-- Placeholder for Gallery Component -->
-        <span>Product Image (Placeholder)</span>
-      </div>
-    </div>
-
-    <!-- Zone: Product Info -->
-    <div class="product-info flex flex-col gap-4">
-      {%- for block in section.blocks -%}
-        {%- case block.type -%}
-          
-          {%- when '@app' -%}
-            {%- render 'app-zone', block: block, min_height: 0 -%}
-
-          {%- when 'title' -%}
-            <h1 class="text-3xl font-heading font-bold">{{ product.title }}</h1>
-          
-          {%- when 'price' -%}
-            <div class="text-xl font-body">
-              {{ product.price | money }}
-            </div>
-
-          {%- when 'description' -%}
-            <div class="prose font-body text-gray-700">
-              {{ product.description }}
-            </div>
-            
-          {%- when 'buy_buttons' -%}
-            <div class="actions">
-              <button class="w-full bg-[rgb(var(--color-primary))] text-[rgb(var(--color-secondary))] py-3 px-6 rounded hover:opacity-90 transition-opacity">
-                Add to Cart (Stub)
-              </button>
-            </div>
-
-        {%- endcase -%}
-      {%- endfor -%}
-    </div>
-
-  </div>
-</section>
+{%- render 'main-product', section: section -%}
 
 {% schema %}
 {
   "name": "Product Information",
   "tag": "section",
   "class": "section",
+  "settings": [
+    {
+       "type": "header",
+       "content": "Product Gallery"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_gallery",
+      "label": "Enable Image Gallery",
+      "default": true
+    },
+    {
+      "type": "radio",
+      "id": "gallery_layout",
+      "label": "Thumbnail Position",
+      "default": "bottom",
+      "options": [
+        { "value": "bottom", "label": "Below Image" },
+        { "value": "left", "label": "Left Side" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Zoom"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_zoom",
+      "label": "Enable Zoom",
+      "default": true
+    }
+  ],
   "blocks": [
     {
       "type": "@app"
@@ -72,6 +60,14 @@
       "type": "buy_buttons",
       "name": "Buy Buttons",
       "limit": 1
+    },
+    {
+      "type": "collapsable_row",
+      "name": "Collapsable Row",
+      "settings": [
+         { "type": "text", "id": "heading", "label": "Heading" },
+         { "type": "richtext", "id": "content", "label": "Content" }
+      ]
     }
   ],
   "presets": [
